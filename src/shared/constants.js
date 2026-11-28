@@ -61,7 +61,7 @@ export const SPECIES = {
 };
 export const SPECIES_IDS = Object.keys(SPECIES);
 
-export const EMOTES = ['👋', '👍', '😂', '😮', '🆘', '📸', '🏁', '❤️'];
+export const EMOTES = ['Hello', 'Ready', 'Nice driving', 'Look here', 'Need help', 'Photo stop', 'Follow me', 'Thanks'];
 
 export function dayPhase(now, shift) {
   const t = (now + shift) % DAY_LENGTH_MS;

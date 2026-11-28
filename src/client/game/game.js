@@ -58,7 +58,7 @@ export class Game {
     });
     this.env = { ground: () => {}, heightAt: () => 0, water: -1e9, planks: [], cars: [], forColliders: () => {} };
     this.car = new VehiclePhysics(this.env);
-    this.car.onWinchRelease = (why) => this.ui.toast(why === 'arrived' ? '🪝 Winch reeled in' : '🪝 Cable slipped - too far');
+    this.car.onWinchRelease = (why) => this.ui.toast(why === 'arrived' ? 'Winch reeled in' : 'Cable slipped - too far');
     this.model = new VehicleModel(prefs.color, prefs.acc);
     this.scene.add(this.model.group, this.model.shadow);
     this.headlight = new THREE.SpotLight(0xfff1d0, 0, 80, 0.62, 0.55, 1.1);
@@ -161,12 +161,12 @@ export class Game {
         return;
       case 'join':
         this.addRemote(m.p);
-        this.ui.toast(`🚙 ${m.p.name} joined the expedition`);
+        this.ui.toast(`${m.p.name} joined the expedition`);
         return;
       case 'leave': {
         const r = this.remotes.get(m.id);
         if (r) {
-          this.ui.toast(`👋 ${r.name} left`);
+          this.ui.toast(`${r.name} left`);
           r.dispose();
           this.remotes.delete(m.id);
         }
@@ -200,9 +200,9 @@ export class Game {
         this.view?.removeMeteor(m.id);
         this.sound.chime();
         const n = S.collected.size;
-        this.ui.toast(`☄️ ${this.nameOf(m.by)} found a meteorite (${Math.min(n, METEORS_TO_OPEN_PORTAL)}/${METEORS_TO_OPEN_PORTAL})`);
+        this.ui.toast(`${this.nameOf(m.by)} found a meteorite (${Math.min(n, METEORS_TO_OPEN_PORTAL)}/${METEORS_TO_OPEN_PORTAL})`);
         if (n === METEORS_TO_OPEN_PORTAL) {
-          this.ui.toast('🌀 The portal is powered! Drive into it to travel to a new region.', 6000);
+          this.ui.toast('The portal is powered! Drive into it to travel to a new region.', 6000);
           this.view?.setPortalActive(true);
         }
         break;
@@ -225,12 +225,12 @@ export class Game {
         this.car.applyUpgrades(S.upgrades);
         this.view?.removeCrate(m.id);
         this.sound.upgrade();
-        this.ui.toast(`📦 ${this.nameOf(m.by)} opened a crate: ${UPGRADE_NAMES[m.kind]} level ${m.level}`, 5000);
+        this.ui.toast(`${this.nameOf(m.by)} opened a crate: ${UPGRADE_NAMES[m.kind]} level ${m.level}`, 5000);
         break;
       }
       case 'photo':
         S.species.add(m.sp);
-        this.ui.toast(`📸 New compendium entry: ${SPECIES[m.sp].name}${m.by === this.myId ? '' : ` (by ${this.nameOf(m.by)})`}`, 5000);
+        this.ui.toast(`New compendium entry: ${SPECIES[m.sp].name}${m.by === this.myId ? '' : ` (by ${this.nameOf(m.by)})`}`, 5000);
         this.sound.discover();
         break;
       case 'plank+':
@@ -246,7 +246,7 @@ export class Game {
         break;
       case 'portal':
         S.travelAt = m.at;
-        this.ui.toast(`🌀 ${this.nameOf(m.by)} entered the portal - the whole team travels soon!`, 5000);
+        this.ui.toast(`${this.nameOf(m.by)} entered the portal - the whole team travels soon!`, 5000);
         break;
       case 'region':
         this.state = toLocalState(m.state);
@@ -255,7 +255,7 @@ export class Game {
         break;
       case 'time':
         S.timeShift = m.shift;
-        this.ui.toast(`🌅 ${this.nameOf(m.by)} rested at a cabin - a new day begins`);
+        this.ui.toast(`${this.nameOf(m.by)} rested at a cabin - a new day begins`);
         break;
     }
   }
@@ -307,7 +307,7 @@ export class Game {
       'ridgeline:resume',
       JSON.stringify({ room: this.roomCode, mode: this.mode, region: this.state?.region, x: c.pos.x, y: c.pos.y, z: c.pos.z, yaw: yawOf(c.quat), t: Date.now() }),
     );
-    this.ui.toast('✨ A new version was deployed - updating…');
+    this.ui.toast('A new version was deployed - updating…');
     setTimeout(() => location.reload(), 900);
   }
 
@@ -362,7 +362,7 @@ export class Game {
     this.loading = false;
     this.ui.showScreen(null);
     this.ui.showHud(true);
-    this.ui.toast(`📍 ${biome.name} - find ${METEORS_TO_OPEN_PORTAL} meteorites to power the portal`, 6000);
+    this.ui.toast(`${biome.name} - find ${METEORS_TO_OPEN_PORTAL} meteorites to power the portal`, 6000);
   }
 
   applyState() {
@@ -528,7 +528,7 @@ export class Game {
       }
       if (poi.kind === 'cabin' && near(poi, 18)) {
         this.nearCabin = poi;
-        prompt = this.input.lastDevice === 'touch' ? 'Cabin garage - tap 🔧 to customise your truck' : 'Cabin garage - press G to customise your truck';
+        prompt = this.input.lastDevice === 'touch' ? 'Cabin garage - tap Garage to customise your truck' : 'Cabin garage - press G to customise your truck';
       }
       if (poi.kind === 'portal' && near(poi, 30)) {
         const n = S.collected.size;
@@ -542,12 +542,12 @@ export class Game {
         }
       }
     }
-    if (this.car.flooded) prompt = '💧 Engine flooded! Winch out or press Recover';
+    if (this.car.flooded) prompt = 'Engine flooded! Winch out or press Recover';
     else if (this.car.upright() < 0.35 && this.car.speed < 2) prompt = 'Stuck on your roof? Press Recover (R) or get a teammate to winch you';
     this.ui.setPrompt(prompt);
     if (S.travelAt) {
       const s = Math.max(0, Math.ceil((S.travelAt - this.net.now()) / 1000));
-      this.ui.setCenter(`🌀 Traveling to ${biomeFor(S.region + 1).name} in ${s}…`);
+      this.ui.setCenter(`Traveling to ${biomeFor(S.region + 1).name} in ${s}…`);
     } else this.ui.setCenter(null);
   }
 
@@ -570,7 +570,7 @@ export class Game {
         this.net.send({ t: 'horn' });
         return;
       case 'camera':
-        this.ui.toast(`🎥 ${this.rig.cycle()} camera`, 1500);
+        this.ui.toast(`${this.rig.cycle()} camera`, 1500);
         return;
       case 'photo':
         return this.setPhotoMode(!this.photoMode);
@@ -604,7 +604,7 @@ export class Game {
     const c = this.car;
     if (c.winch) {
       c.winch = null;
-      this.ui.toast('🪝 Winch released', 1500);
+      this.ui.toast('Winch released', 1500);
       return;
     }
     const range = c.winchRange;
@@ -632,12 +632,12 @@ export class Game {
     });
     for (const r of this.remotes.values()) if (r.has) consider(r.pos.x, r.pos.y + 0.2, r.pos.z, { kind: 'car', remote: r.id, name: r.name });
     if (!best) {
-      this.ui.toast(`🪝 Nothing to anchor to within ${range} m - find a tree, a rock or a teammate`);
+      this.ui.toast(`Nothing to anchor to within ${range} m - find a tree, a rock or a teammate`);
       return;
     }
     c.attachWinch(new THREE.Vector3(best.x, best.y, best.z), best.info);
     const what = best.info.kind === 'car' ? best.info.name : best.info.kind === 'anchor point' ? 'an anchor point' : `a ${best.info.kind}`;
-    this.ui.toast(`🪝 Winch hooked to ${what} - reeling in`, 2500);
+    this.ui.toast(`Winch hooked to ${what} - reeling in`, 2500);
   }
 
   usePlank() {
@@ -656,17 +656,17 @@ export class Game {
     }
     if (near) {
       this.net.send({ t: 'plank-', id: near.id });
-      this.ui.toast('🪵 Plank picked up', 1500);
+      this.ui.toast('Plank picked up', 1500);
       return;
     }
     let mine = 0;
     for (const p of S.planks.values()) if (p.owner === this.myId) mine++;
     if (mine >= plankCapacity(S.upgrades.planks)) {
-      this.ui.toast('🪵 No planks left - park next to one of yours and press Plank to pick it up');
+      this.ui.toast('No planks left - park next to one of yours and press Plank to pick it up');
       return;
     }
     if (c.speed > 3) {
-      this.ui.toast('🪵 Slow down to lay a plank', 1500);
+      this.ui.toast('Slow down to lay a plank', 1500);
       return;
     }
     _f.set(0, 0, -1).applyQuaternion(c.quat);
@@ -682,7 +682,7 @@ export class Game {
     const ha = T.heightAt(ax, az);
     const hb = T.heightAt(bx, bz);
     if (Math.abs(hb - ha) / L > 0.75) {
-      this.ui.toast('🪵 Too steep for a plank here', 1800);
+      this.ui.toast('Too steep for a plank here', 1800);
       return;
     }
     this.net.send({ t: 'plank+', a: [r2(ax), r2(ha + 0.12), r2(az)], b: [r2(bx), r2(hb + 0.12), r2(bz)] });
@@ -714,7 +714,7 @@ export class Game {
     }
     c.reset(x, T.heightAt(x, z) + 1.3, z, yawOf(c.quat));
     this.rig.snap();
-    this.ui.toast('🔄 Truck recovered', 1500);
+    this.ui.toast('Truck recovered', 1500);
   }
 
   returnToCamp() {
@@ -757,8 +757,8 @@ export class Game {
       const sp = seen[0].species;
       label = `${SPECIES[sp].name} · ${label}`;
       if (!this.state.species.has(sp)) this.net.send({ t: 'photo', sp });
-      else this.ui.toast(`📸 Nice shot of a ${SPECIES[sp].name.toLowerCase()}!`, 2000);
-    } else this.ui.toast('📸 Photo saved to your journal', 1800);
+      else this.ui.toast(`Nice shot of a ${SPECIES[sp].name.toLowerCase()}!`, 2000);
+    } else this.ui.toast('Photo saved to your journal', 1800);
     this.photos.unshift({ url, label, t: Date.now() });
     if (this.photos.length > 12) this.photos.pop();
   }
@@ -844,24 +844,24 @@ export class Game {
     const open = n >= METEORS_TO_OPEN_PORTAL;
     let mine = 0;
     for (const p of S.planks.values()) if (p.owner === this.myId) mine++;
-    const timeIcon = phase < 0.22 || phase > 0.8 ? '🌙' : phase < 0.3 || phase > 0.72 ? '🌅' : '☀️';
+    const timeIcon = phase < 0.22 || phase > 0.8 ? 'Night' : phase < 0.3 || phase > 0.72 ? 'Twilight' : 'Day';
     const peers = [...this.remotes.values()];
     const net =
       this.mode === 'offline'
-        ? '⚪ Offline solo'
+        ? 'Offline solo'
         : this.netStatus === 'online'
-          ? `🟢 ${this.roomCode} · ${peers.length + 1}/4 drivers`
-          : '🟠 Reconnecting…';
+          ? `${this.roomCode} · ${peers.length + 1}/4 drivers`
+          : 'Reconnecting…';
     let status = '';
-    if (c.flooded) status = '💧 Engine flooded';
-    else if (c.winch) status = `🪝 Winching · ${Math.round(c.winchTension * 100)}% load`;
-    else if (c.submerged > 0.3) status = '🌊 Fording water';
+    if (c.flooded) status = 'Engine flooded';
+    else if (c.winch) status = `Winching · ${Math.round(c.winchTension * 100)}% load`;
+    else if (c.submerged > 0.3) status = 'Fording water';
     this.ui.updateHud({
       speed: Math.round(Math.abs(c.forwardSpeed()) * 3.6),
       region: this.world.biome.name,
       timeIcon,
       weatherIcon: WEATHER[this.weather.kind].icon,
-      objective: open ? `🌀 Portal powered (${Math.min(n, METEORS_PER_REGION)}/${METEORS_PER_REGION} ☄️) - drive into it!` : `☄️ Meteorites ${n}/${METEORS_TO_OPEN_PORTAL} - follow the light beams`,
+      objective: open ? `Portal powered (${Math.min(n, METEORS_PER_REGION)}/${METEORS_PER_REGION} meteorites) - drive into it!` : `Meteorites ${n}/${METEORS_TO_OPEN_PORTAL} - follow the light beams`,
       portalOpen: open,
       net,
       planks: Math.max(0, plankCapacity(S.upgrades.planks) - mine),

@@ -10,9 +10,10 @@ import { Room, makeRoomCode, sanitizeRoomCode } from '../src/shared/room.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
-const PORT = Number(process.env.PORT) || 8080;
+const PORT = Number(process.env.PORT ?? 80);
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'rooms.json');
+const PACKAGE_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 const VERSION = process.env.APP_VERSION || 'dev';
 const MAX_ROOMS = 2000;
 const ROOM_TTL_MS = 3 * 24 * 3600 * 1000;
@@ -90,7 +91,7 @@ function serveStatic(req, res, pathname) {
     ...SECURITY_HEADERS,
     'Content-Type': f.type,
     ETag: f.etag,
-    'Cache-Control': f.immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
+    'Cache-Control': f.immutable ? 'public, max-age=31536000, immutable' : 'no-store',
     Vary: 'Accept-Encoding',
   };
   if (req.headers['if-none-match'] === f.etag) {
@@ -255,7 +256,7 @@ function handleHttp(req, res) {
   }
   if (url.pathname === '/version') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ version: VERSION, uptime: Math.round((Date.now() - STARTED) / 1000) }));
+    return res.end(JSON.stringify({ version: VERSION, appVersion: PACKAGE_VERSION, uptime: Math.round((Date.now() - STARTED) / 1000) }));
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405);
@@ -329,5 +330,5 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 loadStatic();
 loadRooms();
 server.listen(PORT, () => {
-  log(`Ridgeline 4x4 server ${VERSION} listening on :${PORT} (${files.size} static files)`);
+  log(`Ridgeline 4x4 server ${VERSION} listening on :${server.address().port} (${files.size} static files)`);
 });

@@ -4,6 +4,9 @@ import { Sound } from './audio/audio.js';
 import { Game } from './game/game.js';
 import { sanitizeRoomCode } from '../shared/room.js';
 import { VEHICLE_COLORS } from '../shared/constants.js';
+import { mountIcons } from './ui/icons.js';
+import { Tour } from './ui/tour.js';
+import { watchUpdates } from './core/updates.js';
 
 const $ = (id) => document.getElementById(id);
 const PREFS_KEY = 'ridgeline:prefs';
@@ -39,6 +42,9 @@ const savePrefs = ({ cid, ...p }) => localStorage.setItem(PREFS_KEY, JSON.string
 const prefs = loadPrefs();
 savePrefs(prefs);
 const ui = new UI();
+mountIcons();
+const tour = new Tour(ui);
+ui.handlers.firstEntry = () => tour.firstEntry();
 const sound = new Sound();
 let game = null;
 
@@ -127,6 +133,7 @@ function openMenu() {
   ui.show('menu', true);
 }
 const closeMenu = () => ui.show('menu', false);
+$('btn-tour').addEventListener('click', () => tour.open());
 $('btn-resume').addEventListener('click', closeMenu);
 $('menu').addEventListener('click', (e) => e.target.id === 'menu' && closeMenu());
 $('btn-camp').addEventListener('click', () => {
@@ -151,7 +158,7 @@ $('btn-invite').addEventListener('click', async () => {
       return;
     }
     await navigator.clipboard.writeText(url);
-    ui.toast('📋 Invite link copied - send it to up to 3 friends');
+    ui.toast('Invite link copied - send it to up to 3 friends');
   } catch (e) {
     if (e?.name !== 'AbortError') window.prompt('Share this link with your friends:', url);
   }
@@ -169,12 +176,23 @@ document.addEventListener('visibilitychange', () => {
   else sound.ctx.resume();
 });
 
-fetch('/version')
-  .then((r) => (r.ok ? r.json() : null))
-  .then((v) => v && ($('version').textContent = `build ${v.version}`))
-  .catch(() => {});
+const showVersion = (build) => {
+  for (const id of ['version', 'hud-version', 'menu-version']) {
+    $(id).textContent = `v${__APP_VERSION__} · build ${build}`;
+  }
+};
+showVersion(__APP_BUILD__);
+watchUpdates({
+  build: __APP_BUILD__,
+  onVersion: (info) => showVersion(info.version),
+  onUpdate: () => {
+    if (game?.state) game.reloadForUpdate();
+    else location.reload();
+  },
+  onError: (e) => console.warn('Unable to check for application updates:', e),
+});
 
-// ---------------------------------------------------------------- resume after an auto-update reload
+// ---------------------------------------------------------------- resume after a deployment reload
 let resume = null;
 try {
   resume = JSON.parse(sessionStorage.getItem(RESUME_KEY));

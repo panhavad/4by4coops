@@ -1,0 +1,136 @@
+Ridgeline 4x4 local test report
+Started: 2026-11-28T15:17:04.481Z
+Command: node --test --test-reporter=tap test/
+
+TAP version 13
+# Subtest: room codes and names are sanitized
+ok 1 - room codes and names are sanitized
+  ---
+  duration_ms: 3.7181
+  type: 'test'
+  ...
+# Subtest: new rooms start in the morning
+ok 2 - new rooms start in the morning
+  ---
+  duration_ms: 1.2946
+  type: 'test'
+  ...
+# Subtest: join, rejoin with the same client id, and the 4-player limit
+ok 3 - join, rejoin with the same client id, and the 4-player limit
+  ---
+  duration_ms: 3.3467
+  type: 'test'
+  ...
+# Subtest: state relay validates payloads
+ok 4 - state relay validates payloads
+  ---
+  duration_ms: 1.356
+  type: 'test'
+  ...
+# Subtest: meteorites, portal countdown and region travel
+ok 5 - meteorites, portal countdown and region travel
+  ---
+  duration_ms: 1.7846
+  type: 'test'
+  ...
+# Subtest: discoveries, crates, photos are shared once
+ok 6 - discoveries, crates, photos are shared once
+  ---
+  duration_ms: 0.9289
+  type: 'test'
+  ...
+# Subtest: plank capacity follows the plank upgrade
+ok 7 - plank capacity follows the plank upgrade
+  ---
+  duration_ms: 0.9181
+  type: 'test'
+  ...
+# Subtest: resting skips to the next morning
+ok 8 - resting skips to the next morning
+  ---
+  duration_ms: 0.5314
+  type: 'test'
+  ...
+# Subtest: rooms survive a JSON round trip (server restarts)
+ok 9 - rooms survive a JSON round trip (server restarts)
+  ---
+  duration_ms: 1.5817
+  type: 'test'
+  ...
+# Subtest: HTTP deployment metadata, caching and WebSocket compatibility
+ok 10 - HTTP deployment metadata, caching and WebSocket compatibility
+  ---
+  duration_ms: 2054.0272
+  type: 'test'
+  ...
+# Subtest: cached landing build updates on first check without caching metadata
+ok 11 - cached landing build updates on first check without caching metadata
+  ---
+  duration_ms: 52.0167
+  type: 'test'
+  ...
+# Subtest: unchanged builds remain loaded; returning to a visible tab checks again
+ok 12 - unchanged builds remain loaded; returning to a visible tab checks again
+  ---
+  duration_ms: 4.777
+  type: 'test'
+  ...
+# Subtest: network failures are reported and retried on reconnect
+ok 13 - network failures are reported and retried on reconnect
+  ---
+  duration_ms: 4.0108
+  type: 'test'
+  ...
+# Subtest: invalid metadata is reported without triggering a reload
+ok 14 - invalid metadata is reported without triggering a reload
+  ---
+  duration_ms: 4.4471
+  type: 'test'
+  ...
+# Subtest: world generation is deterministic (all co-op clients build the same world)
+ok 15 - world generation is deterministic (all co-op clients build the same world)
+  ---
+  duration_ms: 746.0807
+  type: 'test'
+  ...
+# Subtest: every region places its points of interest on dry land
+ok 16 - every region places its points of interest on dry land
+  ---
+  duration_ms: 846.5784
+  type: 'test'
+  ...
+# Subtest: heightAt matches the rendered triangles exactly
+ok 17 - heightAt matches the rendered triangles exactly
+  ---
+  duration_ms: 0.9126
+  type: 'test'
+  ...
+# Subtest: the truck settles, drives, turns, brakes and stays upright
+ok 18 - the truck settles, drives, turns, brakes and stays upright
+  ---
+  duration_ms: 50.1843
+  type: 'test'
+  ...
+# Subtest: wheels ride on planks
+ok 19 - wheels ride on planks
+  ---
+  duration_ms: 8.6573
+  type: 'test'
+  ...
+# Subtest: the winch pulls the truck toward its anchor
+ok 20 - the winch pulls the truck toward its anchor
+  ---
+  duration_ms: 19.9753
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2688.8948
+
+Exit code: 0

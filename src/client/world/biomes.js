@@ -94,10 +94,10 @@ export const BIOMES = [
 export const biomeFor = (region) => BIOMES[((region % BIOMES.length) + BIOMES.length) % BIOMES.length];
 
 export const WEATHER = {
-  clear: { name: 'Clear', icon: '☀️', cloud: 0.12, fog: 1, rain: 0, snow: 0, grip: 1, dust: 0 },
-  cloudy: { name: 'Overcast', icon: '☁️', cloud: 0.6, fog: 0.85, rain: 0, snow: 0, grip: 1, dust: 0 },
-  rain: { name: 'Rain', icon: '🌧️', cloud: 0.85, fog: 0.6, rain: 1, snow: 0, grip: 0.85, dust: 0 },
-  fog: { name: 'Fog', icon: '🌫️', cloud: 0.5, fog: 0.32, rain: 0, snow: 0, grip: 0.95, dust: 0 },
-  snow: { name: 'Snow', icon: '🌨️', cloud: 0.7, fog: 0.5, rain: 0, snow: 1, grip: 0.85, dust: 0 },
-  dust: { name: 'Dust storm', icon: '🌪️', cloud: 0.25, fog: 0.42, rain: 0, snow: 0, grip: 0.95, dust: 1 },
+  clear: { name: 'Clear', icon: 'Clear', cloud: 0.12, fog: 1, rain: 0, snow: 0, grip: 1, dust: 0 },
+  cloudy: { name: 'Overcast', icon: 'Overcast', cloud: 0.6, fog: 0.85, rain: 0, snow: 0, grip: 1, dust: 0 },
+  rain: { name: 'Rain', icon: 'Rain', cloud: 0.85, fog: 0.6, rain: 1, snow: 0, grip: 0.85, dust: 0 },
+  fog: { name: 'Fog', icon: 'Fog', cloud: 0.5, fog: 0.32, rain: 0, snow: 0, grip: 0.95, dust: 0 },
+  snow: { name: 'Snow', icon: 'Snow', cloud: 0.7, fog: 0.5, rain: 0, snow: 1, grip: 0.85, dust: 0 },
+  dust: { name: 'Dust storm', icon: 'Dust storm', cloud: 0.25, fog: 0.42, rain: 0, snow: 0, grip: 0.95, dust: 1 },
 };

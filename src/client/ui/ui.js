@@ -6,12 +6,13 @@ import {
 } from '../../shared/constants.js';
 import { BIOMES } from '../world/biomes.js';
 import { HALF } from '../world/terrain.js';
+import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const POI_ICON = { camp: '🏕️', cabin: '🏠', viewpoint: '🔭', landmark: '⭐', portal: '🌀', meteor: '☄️', crate: '📦' };
+const POI_ICON = { camp: 'C', cabin: 'H', viewpoint: 'V', landmark: 'L', portal: 'P', meteor: 'M', crate: 'S' };
 const UPGRADE_FX = {
   engine: (l) => `+${l * 1700} N pull · top speed ${Math.round((21 + 2.5 * l) * 3.6)} km/h`,
   tires: (l) => `Grip ×${(1 + l * 0.095).toFixed(2)}`,
@@ -52,7 +53,8 @@ export class UI {
       }),
     );
     this.journalTab = 'discover';
-    $('emote-bar').innerHTML = EMOTES.map((e, i) => `<button data-action="emote:${i}">${e}</button>`).join('');
+    const signalIcons = ['invite', 'brake', 'truck', 'help', 'winch', 'camera', 'camp', 'driver'];
+    $('emote-bar').innerHTML = EMOTES.map((e, i) => `<button data-action="emote:${i}" aria-label="${e}" title="${e}">${icon(signalIcons[i])}</button>`).join('');
     this.bigmap.addEventListener('click', () => this.closePanel());
   }
 
@@ -77,10 +79,11 @@ export class UI {
 
   showHud(on) {
     this.hud.classList.toggle('hidden', !on);
+    if (on) this.handlers.firstEntry?.();
   }
 
   get modalOpen() {
-    return !!this.panel || !$('menu').classList.contains('hidden');
+    return !!this.panel || !$('menu').classList.contains('hidden') || !$('tour').classList.contains('hidden');
   }
 
   openPanel(id) {
@@ -251,7 +254,10 @@ export class UI {
         ctx.arc(x, y, m.dot, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.font = `${m.size ?? 15}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+        ctx.font = `bold ${m.size ?? 15}px system-ui, sans-serif`;
+        ctx.fillStyle = '#f4f1e8';
+        ctx.strokeStyle = '#1e2b28';
+        ctx.lineWidth = 3;
         if (m.icon === '?') {
           ctx.fillStyle = 'rgba(20,24,28,0.75)';
           ctx.beginPath();
@@ -260,6 +266,7 @@ export class UI {
           ctx.fillStyle = '#fff';
           ctx.font = 'bold 12px system-ui, sans-serif';
         }
+        ctx.strokeText(m.icon, x, y);
         ctx.fillText(m.icon, x, y);
       }
     }
@@ -317,12 +324,12 @@ export class UI {
         <ul class="disc">${rows}</ul>`;
     } else if (this.journalTab === 'wildlife') {
       const biomeName = (k) => BIOMES.find((b) => b.key === k)?.name ?? k;
-      body.innerHTML = `<p class="tip">Open photo mode 📷 and frame an animal to record it. Shared with your whole team.</p><div class="species">${SPECIES_IDS.map(
+      body.innerHTML = `<p class="tip">Open photo mode and frame an animal to record it. Shared with your whole team.</p><div class="species">${SPECIES_IDS.map(
         (id) =>
           `<div class="sp ${j.speciesSet.has(id) ? 'found' : ''}"><b>${j.speciesSet.has(id) ? esc(SPECIES[id].name) : '???'}</b><small>${esc(biomeName(SPECIES[id].biome))}</small></div>`,
       ).join('')}</div>`;
     } else if (this.journalTab === 'upgrades') {
-      body.innerHTML = `<p class="tip">Open supply crates 📦 found in the wild. Upgrades are shared by the team.</p>${UPGRADE_KINDS.map((k) => {
+      body.innerHTML = `<p class="tip">Open supply crates found in the wild. Upgrades are shared by the team.</p>${UPGRADE_KINDS.map((k) => {
         const l = j.upgrades[k] ?? 0;
         const pips = Array.from({ length: MAX_UPGRADE_LEVEL }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('');
         return `<div class="upg"><b>${esc(UPGRADE_NAMES[k])}</b><span class="pips">${pips}</span><small>${UPGRADE_FX[k](l)}</small></div>`;
@@ -330,7 +337,7 @@ export class UI {
     } else {
       body.innerHTML = j.photos.length
         ? `<div class="photos">${j.photos.map((p, i) => `<figure><img src="${p.url}" alt="photo ${i + 1}"><figcaption>${esc(p.label)}<button data-photo="${i}">Save</button></figcaption></figure>`).join('')}</div>`
-        : '<p class="tip">No photos yet. Press 📷 to enter photo mode.</p>';
+        : '<p class="tip">No photos yet. Press Photo to enter photo mode.</p>';
       body.querySelectorAll('[data-photo]').forEach((b) => b.addEventListener('click', () => this.handlers.savePhoto?.(Number(b.dataset.photo))));
     }
   }
@@ -340,7 +347,7 @@ export class UI {
     this.swatches($('garage-colors'), color, onColor);
     const el = $('garage-acc');
     el.innerHTML = ACCESSORIES.map(
-      (a, i) => `<label class="acc"><input type="checkbox" data-bit="${i}" ${hasAccessory(acc, a.key) ? 'checked' : ''}/> ${esc(a.name)}</label>`,
+      (a, i) => `<label class="acc">${icon('garage')}<input type="checkbox" data-bit="${i}" ${hasAccessory(acc, a.key) ? 'checked' : ''}/> ${esc(a.name)}</label>`,
     ).join('');
     el.onchange = () => {
       let mask = 0;
